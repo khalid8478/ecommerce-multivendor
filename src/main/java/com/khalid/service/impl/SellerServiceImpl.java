@@ -5,6 +5,7 @@ import com.khalid.domain.AccountStatus;
 import com.khalid.domain.USER_ROLE;
 import com.khalid.entity.Address;
 import com.khalid.entity.Seller;
+import com.khalid.exceptions.SellerException;
 import com.khalid.repository.AddressRepository;
 import com.khalid.repository.SellerRepository;
 import com.khalid.service.SellerService;
@@ -51,8 +52,8 @@ public class SellerServiceImpl implements SellerService {
     }
 
     @Override
-    public Seller getSellerById(Long id) {
-        return null;
+    public Seller getSellerById(Long id) throws SellerException {
+        return sellerRepository.findById(id).orElseThrow(() -> new SellerException ("Seller not found with id" + id));
     }
 
     @Override
@@ -66,26 +67,79 @@ public class SellerServiceImpl implements SellerService {
 
     @Override
     public List<Seller> getAllSellers(AccountStatus status) {
-        return List.of();
+        return sellerRepository.findSByAccountStatus(status);
     }
 
     @Override
-    public Seller updateSeller(Long id, Seller seller) {
-        return null;
+    public Seller updateSeller(Long id, Seller seller) throws Exception {
+        Seller existingSeller = this.getSellerById(id);
+
+        if (seller.getSellerName() != null) {
+            existingSeller.setSellerName(seller.getSellerName());
+        }
+        if (seller.getMobile() != null) {
+            existingSeller.setMobile(seller.getMobile());
+        }
+        if(seller.getEmail() != null) {
+            existingSeller.setEmail(seller.getEmail());
+        }
+        if(seller.getBusinessDetails() != null & seller.getBusinessDetails().getBusinessName() != null) {
+            existingSeller.getBusinessDetails().setBusinessName(
+                    seller.getBusinessDetails().getBusinessName()
+            );
+        }
+        if(seller.getBankDetails() != null && seller.getBankDetails().getAccountHolderName() != null
+                                           && seller.getBankDetails().getIfscCode() != null
+                                           && seller.getBankDetails().getAccountNumber() != null
+        ) {
+            existingSeller.getBankDetails().setAccountHolderName(
+                    seller.getBankDetails().getAccountNumber()
+            );
+            existingSeller.getBankDetails().setAccountNumber(
+                    seller.getBankDetails().getAccountNumber()
+            );
+            existingSeller.getBankDetails().setIfscCode(
+                    seller.getBankDetails().getIfscCode()
+            );
+        }
+        if(seller.getPickupAddress() != null && seller.getPickupAddress().getAddress() != null
+                                             && seller.getPickupAddress().getMobile() != null
+                                             && seller.getPickupAddress().getCity() != null
+                                             && seller.getPickupAddress().getState() != null
+        ) {
+            existingSeller.getPickupAddress()
+                    .setAddress(seller.getPickupAddress().getAddress());
+            existingSeller.getPickupAddress().setCity(seller.getPickupAddress().getCity());
+            existingSeller.getPickupAddress().setState(seller.getPickupAddress().getState());
+            existingSeller.getPickupAddress().setMobile(seller.getPickupAddress().getMobile());
+            existingSeller.getPickupAddress().setPinCode(seller.getPickupAddress().getPinCode());
+        }
+        if (seller.getGSTIN() != null) {
+            existingSeller.setGSTIN(seller.getGSTIN());
+        }
+
+        return sellerRepository.save(existingSeller);
+
     }
 
     @Override
-    public void deleteSeller(Long id) {
+    public void deleteSeller(Long id) throws Exception {
+        Seller seller = getSellerById(id);
+        sellerRepository.delete(seller);
 
     }
 
     @Override
-    public Seller verifyEmail(String email, String otp) {
-        return null;
+    public Seller verifyEmail(String email, String otp) throws Exception {
+        Seller seller = getSellerByEmail(email);
+        seller.setEmailVerified(true);
+        return sellerRepository.save(seller);
     }
 
     @Override
-    public Seller updateSellerAccountStatus(Long selleId, AccountStatus status) {
-        return null;
+    public Seller updateSellerAccountStatus(Long selleId, AccountStatus status) throws Exception {
+        Seller seller = getSellerById(selleId);
+        seller.setAccountStatus(status);
+        return sellerRepository.save(seller);
     }
 }

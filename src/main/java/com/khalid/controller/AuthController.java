@@ -3,6 +3,7 @@ package com.khalid.controller;
 import com.khalid.domain.USER_ROLE;
 import com.khalid.entity.VerificationCode;
 import com.khalid.repository.UserRepository;
+import com.khalid.request.LoginOtpRequest;
 import com.khalid.request.LoginRequest;
 import com.khalid.response.ApiResponse;
 import com.khalid.response.AuthResponse;
@@ -36,9 +37,9 @@ public class AuthController {
     }
 
     @PostMapping("/sent/login-signup-otp")
-    public ResponseEntity<ApiResponse> sentOtpHandler(@RequestBody VerificationCode req) throws Exception {
+    public ResponseEntity<ApiResponse> sentOtpHandler(@RequestBody LoginOtpRequest req) throws Exception {
 
-        authService.sentLoginOtp(req.getEmail());
+        authService.sentLoginOtp(req.getEmail(), req.getRole());
 
         ApiResponse res = new ApiResponse();
 
